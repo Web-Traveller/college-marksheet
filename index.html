@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Modern College Marksheet</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: #f3f4f6;
+            display: flex;
+            justify-content: center;
+            padding: 10px;
+        }
+
+        #marksheet {
+            position: relative;
+            background: white;
+            width: 210mm;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+            border-radius: 12px;
+            padding: 12mm 12mm;
+            box-sizing: border-box;
+            overflow: hidden;
+        }
+
+        #nameInput {
+            text-transform: uppercase;
+        }
+
+
+        .watermark {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 0;
+            opacity: 0.05;
+            width: 200px;
+            height: 200px;
+            pointer-events: none;
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header img {
+            height: 100px;
+            width: 100px;
+            border-radius: 50%;
+            border: 1px solid #d1d5db;
+        }
+
+        .header-text {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            flex: 1;
+            text-align: center;
+        }
+
+        .header-text h1 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: #111827;
+            margin-bottom: 5px;
+        }
+
+        .header-text p {
+            font-size: 1rem;
+            font-weight: 500;
+            color: #374151;
+            line-height: 1.2;
+            margin: 1px 0;
+        }
+
+        .info-table td {
+            padding: 4px 10px;
+            font-size: 14px;
+            vertical-align: top;
+            font-weight: 500;
+        }
+
+        .info-table td span {
+            font-weight: 600;
+            color: #111827;
+            display: inline-block;
+            width: 60px;
+        }
+
+        .rounded-table {
+            border-collapse: separate;
+            border-spacing: 0;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid #d1d5db;
+        }
+
+        .rounded-table th,
+        .rounded-table td {
+            padding: 10px 12px;
+            font-weight: 500;
+            border-right: 1px solid #d1d5db;
+            border-bottom: 1px solid #d1d5db;
+            text-align: left;
+        }
+
+        .rounded-table th:last-child,
+        .rounded-table td:last-child {
+            border-right: none;
+        }
+
+        .rounded-table thead th {
+            background-color: #f3f4f6;
+            font-weight: 600;
+            color: #111827;
+            text-transform: uppercase;
+        }
+
+        .rounded-table tbody tr:hover {
+            background-color: #f9fafb;
+        }
+
+        .performance-table th,
+        .performance-table td {
+            text-align: center;
+        }
+
+        .signatures {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 80px;
+            font-size: 14px;
+            color: #374151;
+        }
+
+        .signatures div {
+            text-align: center;
+        }
+
+        .signatures .line {
+            border-top: 2px solid #111827;
+            width: 120px;
+            margin: 0 auto 5px;
+        }
+
+        #saveBtn {
+            margin-top: 20px;
+            display: block;
+            background-color: #3b82f6;
+            color: white;
+            font-weight: 600;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        /* Notice banner — visible on screen, hidden when printing */
+        .notice {
+            background: #fff8e1;
+            border-left: 4px solid #fbbf24;
+            color: #92400e;
+            font-size: 14px;
+            font-weight: 600;
+            padding: 8px 12px;
+            margin-bottom: 15px;
+            border-radius: 6px;
+            text-align: left;
+        }
+
+        .notice .notice-inner {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .notice button {
+            background: transparent;
+            border: 1px solid #d4b94a;
+            padding: 6px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 700;
+        }
+
+
+        @media print {
+            @page {
+                size: A4;
+                margin: 8mm 10mm;
+            }
+
+            body {
+                margin: 0;
+                background: white;
+                -webkit-print-color-adjust: exact;
+            }
+
+            .notice {
+                display: none !important;
+            }
+
+            #saveBtn {
+                display: none !important;
+            }
+
+            #marksheet {
+                width: 100%;
+                box-shadow: none;
+                border: none;
+                padding: 8mm;
+                page-break-inside: avoid;
+                page-break-after: avoid;
+            }
+
+            table,
+            tr,
+            td,
+            th {
+                page-break-inside: avoid !important;
+                break-inside: avoid !important;
+            }
+
+            select,
+            input {
+                border: none;
+                -webkit-appearance: none;
+                -moz-appearance: none;
+                appearance: none;
+                background: transparent;
+                color: #111827;
+                font-weight: 600;
+                font-size: 14px;
+                width: auto;
+                padding: 0;
+                margin: 0;
+            }
+
+            select::-ms-expand {
+                display: none;
+            }
+
+            select:focus,
+            input:focus {
+                outline: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="marksheet">
+        <div class="watermark">
+            <img src="logo-circle-mpgi.png" alt="Watermark Logo">
+        </div>
+
+        <div class="header">
+            <img src="logo-circle-mpgi.png" alt="MPGI Logo">
+            <div class="header-text">
+                <h1>MATOSHRI PRATISHTHAN GROUP OF INSTITUTIONS</h1>
+                <p>School of Engineering</p>
+                <p>Department of Computer Science & Engineering</p>
+                <p>
+                    Branch:
+                    <select id="branchInput" class="border-b border-gray-400 outline-none">
+                        <option value="CSE">CSE</option>
+                        <option value="AIML">AIML</option>
+                        <option value="AIDS">AIDS</option>
+                    </select>
+                </p>
+            </div>
+        </div>
+
+
+
+        <table class="info-table w-full mb-6">
+            <tr>
+                <td><span>PRN :-</span> <input type="text" id="prnInput" placeholder="Enter Your PRN"
+                        class="border-b border-gray-400 outline-none w-40"></td>
+                <td><span>NAME :-</span> <input type="text" id="nameInput" placeholder="Enter Your Name"
+                        class="border-b border-gray-400 outline-none w-64"></td>
+            </tr>
+            <tr>
+                <td>
+                    <span>CLASS :-</span>
+                    <select id="classInput" class="border-b border-gray-400 outline-none">
+                        <option value="1">1st YEAR</option>
+                        <option value="2">2nd YEAR</option>
+                        <option value="3">3rd YEAR</option>
+                        <option value="4">4th YEAR</option>
+                    </select>
+                </td>
+                <td>
+                    <span>SEM :-</span>
+                    <select id="semInput" class="border-b border-gray-400 outline-none"></select>
+                </td>
+            </tr>
+        </table>
+
+        <table class="rounded-table w-full mb-6" id="subjectsTable">
+            <thead>
+                <tr>
+                    <th>Sr. No</th>
+                    <th>Subject Code</th>
+                    <th>Subject Name</th>
+                    <th>Credit</th>
+                    <th>Grade</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+
+        <table class="rounded-table w-full mb-6 performance-table">
+            <thead>
+                <tr>
+                    <th>Total Credits</th>
+                    <th>Total Grade Points</th>
+                    <th>SGPA</th>
+                    <th>Result</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td id="totalCredits">0</td>
+                    <td id="totalGradePoints">0</td>
+                    <td id="gpa">0.00</td>
+                    <td class="font-bold text-green-700" id="resultText">PASS</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="signatures">
+            <div>
+                <p>H.O.D.</p>
+                <p>Computer Science & Engg.</p>
+            </div>
+            <div>
+                <p>PRINCIPAL</p>
+                <p>MPGI School of Engineering</p>
+            </div>
+        </div>
+
+        <button id="saveBtn"
+            class="w-full text-center mx-auto block bg-blue-500 hover:bg-blue-600 text-white font-bold py-3 rounded-lg">💾
+            Save as PDF
+        </button>
+
+        <div class="notice mt-2">
+            ⚠️ <strong>Disclaimer:</strong> This marksheet is generated for learning purposes and is not an official
+            document.
+        </div>
+
+    </div>
+
+
+
+    <script>
+
+        // Dismissible notice remembered in localStorage
+        const noticeEl = document.getElementById('notice');
+        const dismissBtn = document.getElementById('dismissNotice');
+
+        if (localStorage.getItem('marksheet_notice_dismissed') === '1') {
+            if (noticeEl) noticeEl.style.display = 'none';
+        }
+
+        if (dismissBtn) {
+            dismissBtn.addEventListener('click', () => {
+                if (noticeEl) noticeEl.style.display = 'none';
+                localStorage.setItem('marksheet_notice_dismissed', '1');
+            });
+        }
+
+
+        const semInput = document.getElementById('semInput');
+        const classInput = document.getElementById('classInput');
+        const branchInput = document.getElementById('branchInput');
+        const subjectsTableBody = document.querySelector('#subjectsTable tbody');
+
+        const gradePoints = {
+            "EX": 10, "AA": 9, "AB": 8.5, "BB": 8, "BC": 7.5,
+            "CC": 7, "CD": 6.5, "DD": 6, "DE": 5.5, "EE": 5, "FF": 0, "AU": 0,
+        };
+
+        const grades = Object.keys(gradePoints);
+
+        // Example subjectsData structure
+        const subjectsData = {
+            AIML: {
+                1: {
+                    1: [
+                        { code: "BTBS101", name: "Engineering Mathematics – I", credit: 4 },
+                        { code: "BTBS102", name: "Engineering Physics", credit: 4 },
+                        { code: "BTES103", name: "Engineering Graphics", credit: 2 },
+                        { code: "BTHM104", name: "Communication Skills", credit: 2 },
+                        { code: "BTES105", name: "Energy and Environment Engineering", credit: 2 },
+                        { code: "BTES106", name: "Basic Civil and Mechanical Engineering", credit: 0 },
+                        { code: "BTBS107L", name: "Engineering Physics Lab", credit: 1 },
+                        { code: "BTES108L", name: "Engineering Graphics Lab", credit: 2 },
+                        { code: "BTHM109L", name: "Communication Skills Lab", credit: 1 },
+                    ],
+                    2: [
+                        { code: "BTBS201", name: "Engineering Mathematics – II", credit: 4 },
+                        { code: "BTBS202", name: "Engineering Chemistry", credit: 4 },
+                        { code: "BTES203", name: "Engineering Mechanics", credit: 3 },
+                        { code: "BTES204", name: "Computer Programming in C", credit: 3 },
+                        { code: "BTES205", name: "Workshop Practices", credit: 2 },
+                        { code: "BTES206", name: "Basic Electrical and Electronics Engineering", credit: 0 },
+                        // { code: "BTES207L", name: "Computer Programming Lab", credit: 1 },
+                        { code: "BTBS208L", name: "Engineering Chemistry Lab", credit: 1 },
+                        { code: "BTES209L", name: "Engineering Mechanics Lab", credit: 1 },
+                        { code: "BTES210P", name: "Seminar 1", credit: 1 },
+                        { code: "BTES211P", name: "Field Training / Internship / Industrial Training", credit: 0 }
+                    ]
+
+                },
+                2: {
+                    3: [
+                        { code: "BTBS301", name: "Engineering Mathematics - III ", credit: 4 },
+                        { code: "BTCOC302", name: "Discrete Mathematics ", credit: 4 },
+                        { code: "BTCOC303", name: "Data Structures", credit: 4 },
+                        { code: "BTCOC304", name: "Computer Architecture & Organization", credit: 4 },
+                        { code: "BTCOC305", name: "Object - oriented Programming in C++", credit: 4 },
+                        { code: "BTCOL306", name: "Data Structures Lab & Object Oriented Programming Lab ", credit: 2 },
+                        { code: "BTCOS307", name: "Seminar - I ", credit: 2 },
+                        { code: "BTES211P", name: "Field Training / Internship / Industrial Training Evaluation", credit: 0 },
+                    ],
+                    4: [
+                        { code: "BTCOC401", name: "Design & Analysis of Algorithms", credit: 4 },
+                        { code: "BTCOC402", name: "Operating Systems", credit: 4 },
+                        { code: "BTHM403", name: "Basic Human Rights", credit: 3 },
+                        { code: "BTBSC404", name: "Probability and Statistics", credit: 3 },
+                        { code: "BTES405", name: "Digital Logic Design & Microprocessors", credit: 4 },
+                        { code: "BTCOL406", name: "Operating Systems & Python Programming Lab", credit: 3 },
+                        { code: "BTCOS407", name: "Seminar - II", credit: 2 },
+                        { code: "BTCOF408", name: "Field Training / Internship / Industrial Training Evaluation", credit: 0 }
+                    ]
+
+                },
+                3: {
+                    5: [
+                        { code: "BTAIC501", name: "Computer Network and Cloud Computing", credit: 4 },
+                        { code: "BTAIC502", name: "Machine Learning", credit: 3 },
+                        { code: "BTAIHM503C", name: "Knowledge Reasoning and AI Ethics", credit: 3 },
+                        { code: "BTAIPE504A", name: "Advanced Database System", credit: 4 },
+                        { code: "BTAIOE505A", name: "Data Mining and Warehousing", credit: 4 },
+                        { code: "BTAIL506", name: "Machine Learning Lab and Competitive Programming Lab", credit: 2 },
+                        { code: "BTAIM507", name: "Mini Project I", credit: 2 },
+                        { code: "BTAIP508", name: "Internship – II (Evaluation)", credit: 0 }
+                    ],
+
+                    6: [
+                        { code: "BTAIC601", name: "Deep Learning", credit: 4 },
+                        { code: "BTAIC602", name: "Advanced Machine Learning", credit: 3 },
+                        { code: "BTAIPE603B", name: "Recommender System", credit: 4 },
+                        { code: "BTAIOE604A", name: "Big Data Analytics", credit: 4 },
+                        { code: "BTAIHM605A", name: "Development Engineering", credit: 3 },
+                        { code: "BTAIL606", name: "Deep Learning Lab and Advanced Machine Learning Lab", credit: 2 },
+                        { code: "BTAIM607", name: "Mini Project II", credit: 2 },
+                        { code: "BTAIP608", name: "Internship - III", credit: 0 }
+                    ]
+
+                },
+                4: {
+                    7: [
+                        { code: "BTAIC701", name: "Natural Language Processing", credit: 4 },
+                        { code: "BTAIC702", name: "Advanced Computer Vision", credit: 4 },
+                        { code: "BTAIC703", name: "Data Engineering", credit: 3 },
+                        { code: "BTAIMPE704B", name: "IoT & Data Analytics", credit: 4 },
+                        { code: "BTAIOE705B", name: "Blockchain Technology", credit: 4 },
+                        { code: "BTAIOE706B", name: "Universal Human Value & Ethics", credit: 0 },
+                        { code: "BTAIL707", name: "Natural Language Processing & Data Engineering Lab", credit: 2 },
+                        { code: "BTAIM708", name: "Project Work", credit: 2 },
+                        { code: "BTAIP608", name: "Field Training / Internship / Industrial Training – III (Evaluation)", credit: 0 },
+
+                    ],
+
+                    8: [
+                        { code: "BTAIF801", name: "Project Work / Internship", credit: 12 }
+                    ]
+                }
+            },
+            CSE: {
+                1: {
+                    1: [
+                        { code: "BTBS101", name: "Engineering Mathematics – I", credit: 4 },
+                        { code: "BTBS102", name: "Engineering Physics", credit: 4 },
+                        { code: "BTES103", name: "Engineering Graphics", credit: 2 },
+                        { code: "BTHM104", name: "Communication Skills", credit: 2 },
+                        { code: "BTES105", name: "Energy and Environment Engineering", credit: 2 },
+                        { code: "BTES106", name: "Basic Civil and Mechanical Engineering", credit: 0 },
+                        { code: "BTBS107L", name: "Engineering Physics Lab", credit: 1 },
+                        { code: "BTES108L", name: "Engineering Graphics Lab", credit: 2 },
+                        { code: "BTHM109L", name: "Communication Skills Lab", credit: 1 },
+                    ],
+                    2: [
+                        { code: "BTBS201", name: "Engineering Mathematics – II", credit: 4 },
+                        { code: "BTBS202", name: "Engineering Chemistry", credit: 4 },
+                        { code: "BTES203", name: "Engineering Mechanics", credit: 3 },
+                        { code: "BTES204", name: "Computer Programming in C", credit: 2 },
+                        { code: "BTES205", name: "Workshop Practices", credit: 2 },
+                        { code: "BTES206", name: "Basic Electrical and Electronics Engineering", credit: 0 },
+                        // { code: "BTES207L", name: "Computer Programming Lab", credit: 1 },
+                        { code: "BTBS208L", name: "Engineering Chemistry Lab", credit: 1 },
+                        { code: "BTES209L", name: "Engineering Mechanics Lab", credit: 1 },
+                        { code: "BTES210P", name: "Mini Project", credit: 1 },
+                        { code: "BTES211P", name: "Field Training / Internship / Industrial Training", credit: 0 }
+                    ]
+
+                },
+                2: {
+                    3: [
+                        { code: "BTBS301", name: "Engineering Mathematics – III", credit: 4 },
+                        { code: "BTCOC302", name: "Discrete Mathematics", credit: 4 },
+                        { code: "BTCOC303", name: "Data Structures", credit: 4 },
+                        { code: "BTCOC304", name: "Computer Architecture & Organization", credit: 4 },
+                        { code: "BTCOC305", name: "Object Oriented Programming in C++", credit: 4 },
+                        { code: "BTCOL306", name: "Data Structures Lab & OOP Lab", credit: 2 },
+                        { code: "BTCOS307", name: "Seminar – I", credit: 2 },
+                        { code: "BTES211P", name: "Field Training / Internship (Audit)", credit: 0 }
+                    ],
+
+                    4: [
+                        { code: "BTCOC401", name: "Design & Analysis of Algorithms", credit: 4 },
+                        { code: "BTCOC402", name: "Operating Systems", credit: 4 },
+                        { code: "BTHM403", name: "Basic Human Rights", credit: 3 },
+                        { code: "BTBSC404", name: "Probability and Statistics", credit: 3 },
+                        { code: "BTES405", name: "Digital Logic Design & Microprocessors", credit: 4 },
+                        { code: "BTCOL406", name: "Operating Systems & Python Programming Lab", credit: 3 },
+                        { code: "BTCOS407", name: "Seminar – II", credit: 2 },
+                        { code: "BTCOF408", name: "Internship", credit: 0 },
+                    ]
+
+                },
+                3: {
+                    5: [
+                        { code: "BTCOC501", name: "Database Systems", credit: 4 },
+                        { code: "BTCOC502", name: "Theory of Computation", credit: 4 },
+                        { code: "BTCOC503", name: "Software Engineering", credit: 4 },
+                        { code: "BTCOE504", name: "Human Computer Interaction", credit: 3 },
+                        { code: "BTHM505", name: "Business Communication", credit: 3 },
+                        { code: "BTCOL506", name: "Database Systems & Software Eng Lab", credit: 2 },
+                        { code: "BTCOM507", name: "Mini-project – I", credit: 2 }
+                    ],
+                    6: [
+                        { code: "BTCOC601", name: "Compiler Design", credit: 4 },
+                        { code: "BTCOC602", name: "Computer Networks", credit: 4 },
+                        { code: "BTCOC603", name: "Machine Learning", credit: 4 },
+                        { code: "BTCOE604", name: "Internet of Things", credit: 3 },
+                        { code: "BTHM605", name: "Development Engineering", credit: 3 },
+                        { code: "BTCOL606", name: "Competitive Programming & ML Lab", credit: 3 },
+                        { code: "BTCOM607", name: "Mini-project – II", credit: 2 }
+                    ]
+
+                },
+                4: {
+                    7: [
+                        { code: "BTCOC701", name: "Artificial Intelligence", credit: 3 },
+                        { code: "BTCOC702", name: "Cloud Computing", credit: 3 },
+                        { code: "BTCOE703", name: "Big Data", credit: 3 },
+                        { code: "BTCOE704", name: "BI", credit: 3 },
+                        { code: "BTCOE705", name: "Deep Learning", credit: 3 },
+                        { code: "BTCOL707", name: "AI & Cloud Computing Lab", credit: 2 },
+                        { code: "BTCOS708", name: "Project Phase – I", credit: 2 }
+                    ],
+                    8: [
+                        { code: "BTCOF801", name: "Project Phase – II (In-house / Industry)", credit: 12 }
+                    ]
+
+                }
+            },
+            AIDS: {
+                1: {
+                    1: [
+                        { code: "CS101", name: "Mathematics-I", credit: 4 }, { code: "CS102", name: "Physics", credit: 3 }
+                    ],
+                    2: [
+                        { code: "CS103", name: "Programming Basics", credit: 4 }, { code: "CS104", name: "Chemistry", credit: 3 }
+                    ]
+                },
+                2: {
+                    3: [
+                        { code: "CS201", name: "Data Structures", credit: 4 }, { code: "CS202", name: "Computer Org", credit: 3 }
+                    ],
+                    4: [
+                        { code: "CS203", name: "DBMS", credit: 4 }, { code: "CS204", name: "OS", credit: 3 }]
+                },
+                3: {
+                    5: [
+                        { code: "BTAIC501", name: "Computer Network and Cloud Computing", credit: 4 },
+                        { code: "BTAIC502", name: "Machine Learning", credit: 3 },
+                        { code: "BTAIHM503C", name: "Knowledge Reasoning and AI Ethics", credit: 3 },
+                        { code: "BTAIPE504A", name: "Advanced Database System", credit: 4 },
+                        { code: "BTAIOE505A", name: "Data Mining and Warehousing", credit: 4 },
+                        { code: "BTAIL506", name: "Machine Learning Lab and Competitive Programming Lab", credit: 2 },
+                        { code: "BTAIM507", name: "Mini Project I", credit: 2 },
+                        { code: "BTAIP508", name: "Internship – II (Evaluation)", credit: 0 }
+                    ],
+                    6: [
+                        // { code: "CS303", name: "Compiler Design", credit: 3 }, { code: "CS304", name: "Networks", credit: 4 }
+                    ]
+                },
+                4: {
+                    7: [
+                        // { code: "BTCOC801", name: "Big Data Analytics", credit: 4 }, { code: "BTCOE802", name: "Blockchain Technology", credit: 4 }, { code: "BTCOE803", name: "Quantum Computing", credit: 3 }, { code: "BTCOM804", name: "Project-II", credit: 6 }
+                    ],
+                    8: [
+                        // { code: "BTCOC801", name: "Big Data Analytics", credit: 4 }, { code: "BTCOE802", name: "Blockchain Technology", credit: 4 }, { code: "BTCOE803", name: "Quantum Computing", credit: 3 }, { code: "BTCOM804", name: "Project-II", credit: 6 }
+                    ]
+                }
+            }
+        };
+
+        function populateSemesterOptions() {
+            semInput.innerHTML = "";
+            const selectedClass = parseInt(classInput.value);
+            const maxSem = 2 * selectedClass;
+            for (let i = (selectedClass - 1) * 2 + 1; i <= maxSem; i++) {
+                let option = document.createElement('option');
+                option.value = i;
+                option.text = `Semester ${i}`;
+                semInput.add(option);
+            }
+        }
+
+        function loadSubjects() {
+            subjectsTableBody.innerHTML = "";
+            const branch = branchInput.value;
+            const sem = semInput.value;
+            const year = classInput.value;
+            let subjects = [];
+
+            if (subjectsData[branch] && subjectsData[branch][year] && subjectsData[branch][year][sem]) {
+                subjects = subjectsData[branch][year][sem];
+            }
+
+            subjects.forEach((sub, index) => {
+                const creditDisplay = isNaN(parseFloat(sub.credit)) || sub.credit === "AU" || parseFloat(sub.credit) === 0
+                    ? "Audit"
+                    : sub.credit;
+
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+            <td>${index + 1}</td>
+            <td>${sub.code}</td>
+            <td>${sub.name}</td>
+            <td>${creditDisplay}</td>
+            <td>
+                <select class="gradeSelect border-b border-gray-400 outline-none w-full">
+                    <option value="">--</option>
+                    ${grades.map(g => `<option value="${g}">${g}</option>`).join('')}
+                </select>
+            </td>
+        `;
+                subjectsTableBody.appendChild(tr);
+            });
+
+            document.querySelectorAll('.gradeSelect').forEach(select => {
+                select.addEventListener('change', calculateGPA);
+            });
+
+            calculateGPA();
+        }
+
+
+        function calculateGPA() {
+            let totalCredits = 0;
+            let totalPoints = 0;
+
+            const rows = subjectsTableBody.querySelectorAll('tr');
+            rows.forEach(row => {
+                const creditText = row.cells[3].textContent.trim();
+                const credit = parseFloat(creditText);
+                const grade = row.cells[4].querySelector('select').value;
+
+                if (!isNaN(credit) && grade && gradePoints[grade] !== undefined && credit > 0) {
+                    totalCredits += credit;
+                    totalPoints += credit * gradePoints[grade];
+                }
+            });
+
+            document.getElementById('totalCredits').textContent = totalCredits;
+            document.getElementById('totalGradePoints').textContent = totalPoints;
+            document.getElementById('gpa').textContent = totalCredits ? (totalPoints / totalCredits).toFixed(2) : '0.00';
+            document.getElementById('resultText').textContent = totalCredits > 0 ? "PASS" : "NA";
+        }
+
+        classInput.addEventListener('change', () => {
+            populateSemesterOptions();
+            loadSubjects();
+        });
+        semInput.addEventListener('change', loadSubjects);
+        branchInput.addEventListener('change', loadSubjects);
+
+        populateSemesterOptions();
+        loadSubjects();
+
+        document.getElementById('saveBtn').addEventListener('click', () => {
+            window.print();
+        });
+    </script>
+</body>
+
+</html>
